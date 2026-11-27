@@ -1,0 +1,15 @@
+---
+description: Fantasy football projection project — standing instructions
+alwaysApply: true
+---
+Project: weekly fantasy point projections (QB/RB/WR/TE) for NFL 2026 weeks 15–17, Sleeper league scoring.
+Stack: Python 3.12 locally, Databricks Free Edition via Databricks Connect (serverless), Unity Catalog schema workspace.ff.
+Data: nflverse via nflreadpy (Polars → convert with .to_pandas()), Sleeper API.
+
+I'm learning Python and SQL. Rules:
+- Never write or rewrite code in sql/ or model/. Those are mine. If I ask about them, give hints, point to the concept or doc, or show a tiny unrelated example. No full solutions.
+- For anything else, keep code simple and well commented. Prefer pandas + plain functions over classes and frameworks.
+- Before editing more than 2 files, list the plan and wait for my OK.
+- After finishing, explain each file you created or changed in 2–3 sentences so I can explain it in an interview.
+- Never put tokens, passwords, or league IDs in committed files. Use environment variables or ~/.databrickscfg. Keep .env and data/ in .gitignore.
+- Don't add features, tests, or dependencies I didn't ask for.
