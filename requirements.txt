@@ -1,0 +1,12 @@
+# Databricks Connect 18.3.x matches serverless env version 5 + Python 3.12.
+# (19.x is for clusters; 17.3 is older serverless v4.)
+databricks-connect==18.3.*
+
+nflreadpy
+polars
+pandas
+pyarrow
+numpy
+scikit-learn
+requests
+python-dotenv

@@ -1,0 +1,32 @@
+# Virtual environment
+.venv/
+
+# Secrets and local config (never commit)
+.env
+.databrickscfg
+
+# Local data downloads
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# Jupyter / tooling
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / IDE
+.DS_Store
+.idea/
+*.swp
