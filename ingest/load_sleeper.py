@@ -34,7 +34,7 @@ def parse_weeks(text: str) -> list[int]:
 
 
 def get_json(url: str, label: str):
-    """GET JSON with 0.5s pacing and up to 2 retries. Returns None on odd/failed responses."""
+    """GET JSON with 0.5s pacing and up to 2 retries. Raises on failure or null JSON."""
     last_err = None
     for attempt in range(1, MAX_ATTEMPTS + 1):
         time.sleep(SLEEP_SEC)
@@ -45,16 +45,13 @@ def get_json(url: str, label: str):
                 print(f"  [{label}] attempt {attempt}/{MAX_ATTEMPTS}: {last_err}")
                 continue
             data = resp.json()
-            # Undocumented endpoints can return unexpected shapes.
             if data is None:
-                print(f"  [{label}] empty JSON null")
-                return None
+                raise RuntimeError(f"[{label}] JSON was null")
             return data
-        except Exception as exc:
+        except (requests.RequestException, ValueError) as exc:
             last_err = str(exc)
             print(f"  [{label}] attempt {attempt}/{MAX_ATTEMPTS}: {last_err}")
-    print(f"  [{label}] giving up after {MAX_ATTEMPTS} attempts ({last_err})")
-    return None
+    raise RuntimeError(f"[{label}] failed after {MAX_ATTEMPTS} attempts: {last_err}")
 
 
 def records_from_response(data) -> list[dict]:
@@ -166,15 +163,6 @@ def load_stats(season: int, weeks: list[int]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def table_exists(spark, table: str) -> bool:
-    """Return True if the Unity Catalog table can be read."""
-    try:
-        spark.read.table(table).limit(0).collect()
-        return True
-    except Exception:
-        return False
-
-
 def pandas_to_spark(spark, pdf: pd.DataFrame, label: str):
     """Create a Spark DataFrame; print object dtypes and stop on failure."""
     if pdf.empty:
@@ -224,13 +212,13 @@ def replace_stats_weeks(spark, pdf: pd.DataFrame, season: int, weeks: list[int])
     Keeps other weeks and never drops existing columns.
     """
     table = "workspace.ff.raw_sleeper_stats"
-    if pdf.empty and not table_exists(spark, table):
+    if pdf.empty and not spark.catalog.tableExists(table):
         print(f"no stats rows and {table} does not exist; skipping")
         return
 
     new_sdf = pandas_to_spark(spark, pdf, "raw_sleeper_stats") if not pdf.empty else None
 
-    if table_exists(spark, table):
+    if spark.catalog.tableExists(table):
         existing = spark.read.table(table)
         kept = existing.filter(
             ~((F.col("season") == season) & (F.col("week").isin(weeks)))
