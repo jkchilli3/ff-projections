@@ -21,3 +21,8 @@ SELECT week,
 FROM workspace.ff.raw_sleeper_proj
 GROUP BY week
 ORDER BY week;
+
+-- player_week rows per position (expected Dec 6: QB 3047, WR 11454, RB 7250, TE 5811)
+SELECT position, COUNT(*) AS games
+FROM workspace.ff.player_week
+GROUP BY position;
