@@ -13,3 +13,4 @@ I'm learning Python and SQL. Rules:
 - After finishing, explain each file you created or changed in 2–3 sentences so I can explain it in an interview.
 - Never put tokens, passwords, or league IDs in committed files. Use environment variables or ~/.databrickscfg. Keep .env and data/ in .gitignore.
 - Don't add features, tests, or dependencies I didn't ask for.
+- Never run ingest/load_sleeper.py for weeks that are already loaded (2026 weeks 1–16 so far). It appends, so it would duplicate projections.

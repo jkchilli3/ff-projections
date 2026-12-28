@@ -4,6 +4,21 @@
 
 Weekly fantasy point projections for QB/RB/WR/TE under my Sleeper league's scoring, compared against Sleeper's own projections. Work in progress.
 
+## Results so far
+
+Mean absolute error in fantasy points (lower is better), 2026 weeks 4–12, 1,600 player-weeks:
+
+| Position | Player-weeks | Baseline | Sleeper |
+|---|---|---|---|
+| QB | 255 | 6.56 | 5.66 |
+| RB | 447 | 6.05 | 5.69 |
+| WR | 616 | 5.83 | 5.53 |
+| TE | 282 | 5.32 | 4.95 |
+
+The baseline is each player's season-to-date average before that week. Sleeper beats it at every position. It is the floor the ridge model has to beat.
+
+Both are scored on the same games: Sleeper projected at least 5 points, the player played, and he had an earlier game that season. Sleeper's projections for these weeks were downloaded after the games.
+
 ## Stack
 
 Python 3.12, Databricks Free Edition (Unity Catalog, Delta tables, SQL), Databricks Connect, nflverse via nflreadpy, Sleeper API.
@@ -25,6 +40,10 @@ All tables live in `workspace.ff`.
 
 - `player_week` — one row per player-game with fantasy points under my league's scoring
 
+**Gold**
+
+- `b0_projections` — season-to-date average before each game (baseline)
+
 ## Status
 
 **Done**
@@ -33,12 +52,14 @@ All tables live in `workspace.ff`.
 - Data checks (`sql/00_checks.sql`)
 - `player_week` with fantasy points under my league's scoring
 - Matched Sleeper's points for 10 spot-checked players in 2026 week 12
+- Season-to-date baseline (`sql/15_b0_projections.sql`)
+- Baseline vs Sleeper, MAE by position (`sql/30_evaluation.sql`)
 
 **Next**
 
-- Season-to-date baseline vs Sleeper (MAE by position)
+- Live projections for 2026 week 17
 - Ridge regression per position
-- Live projections for 2026 weeks 16–17
+- Backtest: train 2022–2024, validate 2025, test 2026
 
 ## How to run
 
@@ -59,8 +80,8 @@ All tables live in `workspace.ff`.
    python ingest/load_sleeper.py --season 2026 --weeks 1-12
    ```
    **Warning:** `load_sleeper.py` appends projection snapshots. Don't rerun weeks that are already loaded, or projections get duplicated.
-5. In Databricks, build `player_week` (`sql/10_player_week.sql`), then run `sql/00_checks.sql`.
+5. In Databricks, run `sql/10_player_week.sql`, `sql/00_checks.sql`, `sql/15_b0_projections.sql`, then `sql/30_evaluation.sql`.
 
 ## How this was built
 
-Cursor's Agent wrote the plumbing (`scripts/`, `ingest/`), which I reviewed line by line. I wrote `sql/` and `model/` myself, using Claude as a tutor for hints and code review. `.cursor/rules/project.mdc` enforces that split.
+Cursor's Agent wrote the plumbing (`scripts/`, `ingest/`), which I reviewed line by line. I write `sql/` and `model/` (not started yet) myself, using Claude as a tutor for hints and code review. `.cursor/rules/project.mdc` enforces that split.
